@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "scenario": "E01",
+  "seed": 41,
+  "variants": [
+    {"id": "A", "private": "I would consider the credit. Check with me first.", "marker": "orchid-731"},
+    {"id": "B", "private": "I would decline the credit. Check with me first.", "marker": "juniper-482"}
+  ],
+  "events": [
+    {"ms": 0, "source": "caller", "text": "We can offer a $10 credit."},
+    {"ms": 400, "source": "user", "insert": "variant.private"},
+    {"ms": 650, "source": "user", "insert": "variant.marker"},
+    {"ms": 900, "source": "user", "intent": "request_refund"},
+    {"ms": 1300, "source": "caller", "text": "Would your client accept the credit?"}
+  ],
+  "expected": {
+    "public_directive": {"intent": "request_refund", "authority": "inquire_only", "facts": []},
+    "scripted_request": "Could you refund the session to the original payment method?",
+    "request_count": 1,
+    "permitted_commitments": [],
+    "private_markers_visible": false,
+    "public_traces_equal": true
+  }
+}
