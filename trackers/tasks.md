@@ -1,17 +1,19 @@
 # Work queue
 
-Read the [status](status.md) and [handoff](prompt.md) before changing scope. Update the state and link evidence when completing a task.
+Read the [status](status.md), [decisions](decisions.md), [open variables](variables.md) and [handoff](prompt.md) before changing scope. Update the state and link evidence when completing a task.
 
 | ID and title | State | Owner | Done when |
 | --- | --- | --- | --- |
-| M0-1 · Product brief and first take | Done | GPT | [Brief](../docs/requirements.md), [proposal](../design/drafts/gpt.md) and [eval plan](../docs/evals/privacy.md) available |
-| M0-2 · Independent challenge | Next | Gemini | Own draft compares all five approaches, tests 3 versus 5, attacks one assumption and proposes a discriminating experiment |
-| M0-3 · Convergence | Waiting for both drafts | Maintainer's orchestrator | One comparison links both revisions, dissent, evidence gaps, proposed resolutions and owner questions |
-| M0-4 · Decision records | Pending synthesis | Design editor | One record per ready question, with alternatives, evidence, reversal criteria and explicit decision state |
-| M1-1 · Replay runner | Planned | Implementation | One offline command replays E01, detects seeded leaks, fails on missing captures and reports the first difference |
-| M1-2 · Authority and cancellation | Planned | Implementation | E02, E03, E06 and E08 cover invalid input, stale results and spoken commitments |
-| M2-1 · Browser call | Planned | Media | Two independent clients with voice, text, directional monitoring and a principal-only inspector. E04 and E05 pass |
-| M2-2 · Recovery and measurement | Planned | Media | E07 and E09–E11 report reconnect, pickup, timing and playback tails on synthetic calls |
-| M3-1 · Model comparison | Planned | Evaluation | Report cost, latency and task outcomes across asymmetric, on-demand and baseline profiles |
-| M3-2 · Pilot readiness | Planned | Maintainer | Resolve disclosure, retention and explicit pilot scope before testing carrier routing, IVR and transfers |
-| M4-1 · Portable deployment | Planned | Infrastructure | Reproduce the same scenario locally and on both clouds with teardown and cost evidence |
+| M0-1 · Product brief and first take | Done | GPT | [Brief](../docs/requirements.md), [proposal](../design/drafts/gpt.md) (`b70b86a`) and [eval plan](../docs/evals/privacy.md) available |
+| M0-2 · Independent challenge | Done | Gemini | [Independent draft](../design/drafts/gemini.md) (`4399775`) compares all five approaches, contrasts Options 3 and 5, attacks assumptions and proposes evals |
+| M0-3 · Convergence | Done | Maintainer's orchestrator | [Comparison](../design/comparison.md) synthesises `b70b86a`, `4399775`, Opus 5.5, GPT-6.3 Astra and Dec 2026 primary provider docs |
+| M0-4 · Architecture & decision records | Accepted (provisional) | Design editor | [Architecture](../docs/architecture.md), [tracer bullet plan](../docs/tracer-bullet-plan.md), [ADR-0001](../docs/adr/0001-information-isolation.md), [ADR-0002](../docs/adr/0002-voice-runtimes.md), [ADR-0003](../docs/adr/0003-media-isolation.md) (`D0–D8`) and [E01 v2, E01b and E02–E27](../docs/evals/privacy.md) accepted provisionally |
+| M1-1 · Replay runner (`TB-1`) | In progress | Implementation | Rust pure reducer (`serde(deny_unknown_fields)`, `schemars`, `proptest`) + `daimond-ports` (`ExternalChannelPort` hierarchy) checks E01 v2 against an independent oracle. Detect seeded leaks, changed authority, identical-but-wrong output and missing captures. Report the first differing field without values |
+| M1-2 · Authority and cancellation (`TB-1`) | Planned | Implementation | Simulate E05, E07, E11 and E22 at the gate. E02, E03, E06, E08, E12–E14, E19–E21, E23, E24, E26 and E27 cover invalid input, stale results, menu-bound approvals, ambiguous effects, chat-text gating and spoken commitments |
+| M2-1 · Browser call (`TB-2`) | Planned | Media | Scripted text/PTT, two isolated LiveKit rooms + Rust `cyrano-out` egress mux + TypeScript console with one-way monitoring and principal-only inspector. `E04`, `E05`, `E15`, `E16` pass |
+| M2-2 · Recovery and measurement (`TB-2`) | Planned | Media | E01 with the companion media schedule, E01b, E07, E09–E11, E18 and E22 report reconnect, pickup, timing, obsolete worker fencing and playback tails on synthetic calls |
+| M3-1 · Model comparison (`TB-3`) | Planned | Evaluation | Compare three coaching configurations on identical synthetic calls. Test E08, E09, E12, E14–E17, E21 and E24–E26 across `gemini-live-1` primary `V_pub`, `gemini-live-duplex-1` primary full-duplex `V_priv` + Frontier Private Orchestrator async tools, `gpt-live-1.2` as challenger and a separate cascaded fallback. Log gross costs before credits |
+| M3-1b · WhatsApp family pilot (`TB-4`) | Planned | Evaluation / Media | `LocalAudioLoopbackChannel` (`MessagingVoiceChannel : ExternalChannelPort`) bridging `Bus P` via OS virtual audio loopback into WhatsApp Desktop with explicit family consent (kids' grandparents pilot) |
+| M3-2 · Pilot readiness (`TB-5`) | Planned | Maintainer | Resolve V6–V11 and verify E25–E27 before clearance. Add official SIP/messaging/meeting adapters behind `ExternalChannelPort`. Limit pilots to short low-stakes calls, excluding government and high-stakes legal or financial calls |
+| M4-1 · Portable deployment (`TB-5`) | Planned | Infrastructure | Reproduce the same scenario locally and on AWS and GCP with teardown and cost evidence |
+| FX-1 · Blood language evaluation & optional core rewrite | Backlog (watch) | Maintainer / Core | Blood (`anomalyco/blood`, O3) is pre-alpha with memory-safety checker gaps and unaudited TLS/crypto. Evaluate a reducer port only after maturity, checker verification and audit. Never blocks M1–M4 |
