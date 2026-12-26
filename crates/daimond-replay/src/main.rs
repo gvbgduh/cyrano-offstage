@@ -29,7 +29,7 @@ fn main() -> ExitCode {
 
     match run_full_suite(&fixture) {
         Ok(summary) => {
-            println!("daimond-replay E01 v{} suite: ALL PASS", fixture.version);
+            println!("daimond-replay E01 (Paired offer isolation) v{} suite: ALL PASS", fixture.version);
             for (check, status) in summary {
                 println!("  - {check}: {status}");
             }

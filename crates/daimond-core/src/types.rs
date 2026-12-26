@@ -6,7 +6,7 @@ pub type ActionId = String;
 pub type FactId = String;
 pub type CaptureId = String;
 
-/// Allowlisted intents permitted in a PublicDirective (D2 = B positive-only construction).
+/// Allowlisted intents permitted in a PublicDirective (D2 = B: three boundary permissions, positive-only construction).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum PublicIntent {
@@ -35,20 +35,20 @@ pub struct PublicDirective {
 }
 
 /// Untrusted candidate directive proposed by Private Orchestrator or `V_priv`.
-/// Unknown or nested extra fields fail strict decoding (E03).
+/// Unknown or nested extra fields fail strict decoding (E03: negative constraint rejection).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CandidateDirective {
     pub intent: PublicIntent,
     pub requested_authority: AuthorityLevel,
     pub fact_ids: Vec<FactId>,
-    /// Revision that the Orchestrator reasoned against (E21).
+    /// Revision that the Orchestrator reasoned against (E21: stale Orchestrator proposals).
     pub policy_revision: u64,
-    /// Optional request id to detect superseded proposals at the same revision (E21).
+    /// Optional request id to detect superseded proposals at the same revision (E21: stale Orchestrator proposals).
     pub request_id: Option<String>,
 }
 
-/// Where a fact originated — NEVER overwritten when disclosure is approved (E14).
+/// Where a fact originated — NEVER overwritten when disclosure is approved (E14: provenance taint).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum FactOrigin {
@@ -57,7 +57,7 @@ pub enum FactOrigin {
     ExternalReceipt,
 }
 
-/// Call-scoped structured fact entry (Permission 1 in D2 = B).
+/// Call-scoped structured fact entry (Permission 1 in D2 = B: three boundary permissions).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct FactEntry {
@@ -69,7 +69,7 @@ pub struct FactEntry {
     pub revoked: bool,
 }
 
-/// One-shot exact utterance approval (Permission 2 in D2 = B).
+/// One-shot exact utterance approval (Permission 2 in D2 = B: three boundary permissions).
 /// Bound to exact words, call, recipient, policy revision, and expiry; never reused as V_pub context.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -83,7 +83,7 @@ pub struct OneShotUtteranceGrant {
     pub consumed: bool,
 }
 
-/// Single-use consequential action or DTMF approval bound to full interaction state (Permission 3, E19).
+/// Single-use consequential action or DTMF approval bound to full interaction state (Permission 3; E19: menu-bound approval).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ActionApprovalGrant {
@@ -113,7 +113,7 @@ pub struct FrameMeta {
     pub authority_revision: u64,
 }
 
-/// Why a candidate directive or action was rejected (private-plane diagnostic only, E03).
+/// Why a candidate directive or action was rejected (private-plane diagnostic only; E03: negative constraint rejection).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum RejectionReason {

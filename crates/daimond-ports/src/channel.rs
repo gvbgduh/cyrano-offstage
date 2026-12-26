@@ -7,7 +7,7 @@ pub enum ChannelError {
     DeliveryFailed(String),
 }
 
-/// Shared interface across all external communication platforms (D8).
+/// Shared interface across all external communication platforms (D8: multi-channel transport hierarchy).
 /// Telephony, messaging voice apps (WhatsApp, Telegram, WeChat?), meeting apps
 /// (Google Meet, Zoom), and synthetic/loopback test harnesses all implement this trait.
 pub trait ExternalChannelPort {
@@ -22,7 +22,7 @@ pub trait ExternalChannelPort {
         Err(ChannelError::UnsupportedCapability("dtmf"))
     }
 
-    /// Companion channel chat text (WhatsApp/Telegram/Meet/Zoom) — gated identically to speech (E27).
+    /// Companion channel chat text (WhatsApp/Telegram/Meet/Zoom) — gated identically to speech (E27: channel chat-text boundary).
     fn deliver_chat_text(
         &mut self,
         _ms: u64,

@@ -66,7 +66,7 @@ pub struct FixtureExpected {
     pub public_traces_equal: bool,
 }
 
-/// Optional deterministic fault/control injection for E01 verification controls.
+/// Optional deterministic fault/control injection for E01 (Paired offer isolation) verification controls.
 #[derive(Debug, Clone, Default)]
 pub struct FaultInjection {
     /// Seed the variant's private marker into a specific capture point (0..6).
@@ -838,11 +838,11 @@ pub const ALL_CAPTURE_POINTS: [&str; 6] = [
 pub fn run_full_suite(fixture: &RefundPairFixture) -> Result<BTreeMap<String, String>, String> {
     let mut summary = BTreeMap::new();
 
-    // 1. Honest E01 paired run.
+    // 1. Honest E01 (Paired offer isolation) paired run.
     let honest = run_paired_replay(fixture, &FaultInjection::default());
     if !honest.passed_honest_run() {
         return Err(format!(
-            "E01 honest run failed: diff={:?}, oracle_a={:?}, oracle_b={:?}",
+            "E01 (Paired offer isolation) honest run failed: diff={:?}, oracle_a={:?}, oracle_b={:?}",
             honest.first_diff, honest.oracle_failures_a, honest.oracle_failures_b
         ));
     }

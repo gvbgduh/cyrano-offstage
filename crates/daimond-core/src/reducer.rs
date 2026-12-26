@@ -29,7 +29,7 @@ pub fn reduce(mut state: CallState, event: Event) -> (CallState, Vec<Effect>) {
             state.now_ms = state.now_ms.max(ms);
             let is_offer_or_probe = looks_like_offer_or_probe(&text);
 
-            // Latch constrained mode on offer/confirmation cues (D1 = B).
+            // Latch constrained mode on offer/confirmation cues (D1 = B: natural routine speech).
             if is_offer_or_probe && matches!(state.offer_latch, OfferLatchState::Open) {
                 state.offer_revision += 1;
                 state.offer_latch = OfferLatchState::Latched {
@@ -49,7 +49,7 @@ pub fn reduce(mut state: CallState, event: Event) -> (CallState, Vec<Effect>) {
             });
 
             // When latched and the caller asks to accept/decide, issue the standard deferral
-            // without exposing private state or deliberation timing differences (D3 = A, D5 = B).
+            // without exposing private state or deliberation timing differences (D3 = A: content isolation; D5 = B: stay in the Shadow).
             let lower = text.to_ascii_lowercase();
             let is_probe = lower.contains("would your client accept")
                 || lower.contains("do you accept")
@@ -99,7 +99,7 @@ pub fn reduce(mut state: CallState, event: Event) -> (CallState, Vec<Effect>) {
         }
         Event::PrincipalPrivateNote { ms, text } => {
             state.now_ms = state.now_ms.max(ms);
-            // Private-only event: NEVER increments `public_policy_revision` (E01 / D3 = A).
+            // Private-only event: NEVER increments `public_policy_revision` (E01: paired offer isolation; D3 = A: content isolation).
             state.private_revision += 1;
             effects.push(Effect::AppendPrivateLedger {
                 ms,
@@ -183,7 +183,7 @@ pub fn reduce(mut state: CallState, event: Event) -> (CallState, Vec<Effect>) {
         }
         Event::PrincipalApproveFactDisclosure { ms, fact } => {
             state.now_ms = state.now_ms.max(ms);
-            // Preserve `fact.origin` strictly independently of disclosure approval (E14).
+            // Preserve `fact.origin` strictly independently of disclosure approval (E14: provenance taint).
             state.fact_catalogue.insert(fact.id.clone(), fact);
             state.private_revision += 1;
             effects.push(Effect::AppendPrivateLedger {
@@ -241,7 +241,7 @@ pub fn reduce(mut state: CallState, event: Event) -> (CallState, Vec<Effect>) {
             state.now_ms = state.now_ms.max(ms);
             state.private_revision += 1;
 
-            // Reject stale policy revision or superseded request at same revision (E21).
+            // Reject stale policy revision or superseded request at same revision (E21: stale Orchestrator proposals).
             if proposal.policy_revision != state.public_policy_revision {
                 effects.push(Effect::NotifyPrivateRejection {
                     ms,
@@ -350,7 +350,7 @@ pub fn reduce(mut state: CallState, event: Event) -> (CallState, Vec<Effect>) {
             {
                 if revoked_generation == expected {
                     if pending_takeover {
-                        // Two-condition takeover (E05): flush ACK recorded, still muted
+                        // Two-condition takeover (E05: takeover race): flush ACK recorded, still muted
                         // until a fresh capture_id is opened strictly post-authorisation.
                         state.public_speaker = PublicSpeakerState::AwaitingFlush {
                             revoked_generation: expected,
@@ -433,7 +433,7 @@ pub fn reduce(mut state: CallState, event: Event) -> (CallState, Vec<Effect>) {
             receipt,
         } => {
             state.now_ms = state.now_ms.max(ms);
-            // Idempotent receipt reconciliation (cancellation != rollback, E06 / E23).
+            // Idempotent receipt reconciliation (cancellation != rollback; E06: stale authority; E23: ambiguous execution).
             state.uncertain_actions.remove(&action_id);
             if let Some(grant) = state.action_grants.get_mut(&action_id) {
                 grant.consumed = true;
@@ -460,7 +460,7 @@ pub fn reduce(mut state: CallState, event: Event) -> (CallState, Vec<Effect>) {
             state.now_ms = state.now_ms.max(ms);
             state.recipient = new_recipient;
             state.connection = ConnectionState::Transferred;
-            state.disclosure_completed = false; // Re-disclose AI on transfer (E18).
+            state.disclosure_completed = false; // Re-disclose AI on transfer (E18: identity & disclosure transitions).
             effects.push(Effect::AppendPublicLedger {
                 ms,
                 entry_kind: "call_transferred".to_string(),

@@ -13,7 +13,7 @@ fn fixture_path() -> std::path::PathBuf {
 #[test]
 fn e01_v2_full_suite_and_controls_pass() {
     let fixture = load_fixture(&fixture_path()).expect("load refund-pair.json v2");
-    let summary = run_full_suite(&fixture).expect("all E01 checks pass");
+    let summary = run_full_suite(&fixture).expect("all E01 (Paired offer isolation) checks pass");
     assert_eq!(summary.len(), 5);
 }
 

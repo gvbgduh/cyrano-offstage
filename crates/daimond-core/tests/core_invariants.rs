@@ -168,14 +168,14 @@ fn menu_advance_and_obsolete_epoch_fail_execution_recheck_e19_e22() {
     };
     assert_eq!(execution_recheck(&state, &dtmf), Ok(()));
 
-    // Menu advances -> same digit 1 now rejected (E19).
+    // Menu advances -> same digit 1 now rejected (E19: amount mishear & menu-bound approval).
     let (state, _) = reduce(state, Event::MenuAdvanced { ms: 400, new_menu_generation: 2 });
     assert_eq!(
         execution_recheck(&state, &dtmf),
         Err(ExecutionDenied::MenuGenerationMismatch)
     );
 
-    // Worker epoch advances -> obsolete epoch rejected (E22).
+    // Worker epoch advances -> obsolete epoch rejected (E22: split-brain publication).
     let (state, _) = reduce(state, Event::WorkerEpochAdvanced { ms: 500, new_epoch: 2 });
     assert_eq!(
         execution_recheck(&state, &dtmf),

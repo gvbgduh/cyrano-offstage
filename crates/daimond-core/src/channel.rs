@@ -1,7 +1,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// High-level external communication category (D8).
+/// High-level external communication category (D8: multi-channel transport hierarchy).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum ChannelCategory {
@@ -11,7 +11,7 @@ pub enum ChannelCategory {
     Synthetic,
 }
 
-/// Specific transport or application platform (D8).
+/// Specific transport or application platform (D8: multi-channel transport hierarchy).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum ChannelPlatform {

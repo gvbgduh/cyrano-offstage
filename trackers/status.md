@@ -1,11 +1,11 @@
 # Cyrano · Status and milestones
 
-**M0 · Design and evidence is Accepted (provisional — revisable after detailed read). `TB-1` (`M1-1 · Replay runner`) is working offline in Rust** (`cargo test --workspace`: 12/12 passed; `daimond-replay` E01 v2 + 4 controls passed; `SCHEMA_JSON_OK` on `rustc 1.101.0`). No browser demo, live voice benchmark, WhatsApp loopback pilot, or cloud deployment exists yet.
+**M0 · Design and evidence is Accepted (provisional — revisable after detailed read). `TB-1 (Offline Rust skeleton)` (`M1-1: replay runner`) is working offline in Rust** (`cargo test --workspace`: 12/12 passed; `daimond-replay` E01 v2 (Paired offer isolation) + 4 controls passed; `SCHEMA_JSON_OK` on `rustc 1.101.0`). No browser demo, live voice benchmark, WhatsApp loopback pilot, or cloud deployment exists yet.
 
 | Milestone | Exit evidence | State |
 | --- | --- | --- |
 | M0 · Design and evidence | Independent takes compared, risks assigned, decisions or explicit experiments agreed | Accepted (provisional) |
-| M1 · Offline contracts | Scripted Rust replay, negative/identical-but-wrong controls and reproducible failure traces (`TB-1`) | In progress (`M1-1` Done; `M1-2` next) |
+| M1 · Offline contracts | Scripted Rust replay, negative/identical-but-wrong controls and reproducible failure traces (`TB-1: offline Rust skeleton`) | In progress (`M1-1: replay runner` Done; `M1-2: authority & cancellation` next) |
 | M2 · Browser demonstration | Two isolated LiveKit rooms, Rust `cyrano-out` mux, TypeScript console, private steering, interruption, takeover and recovery with receiver evidence | Planned |
 | M3 · Voice and telephony | Multi-family provider comparison (`gemini-live-1`, `gemini-live-duplex-1`, `gpt-live-1.2`, cascaded) + Frontier Private Orchestrator, disclosure review and low-stakes pilot route with gross costs | Planned |
 | M4 · Deployment parity | Same workload on local, AWS and GCP with recovery and teardown instructions | Planned |
@@ -14,13 +14,13 @@
 
 | Risk | Next evidence |
 | --- | --- |
-| Private intent leaks through ordinary words, directive sequences or timing | Paired offers (`E01` v2 + independent oracle), `E01b`, `E10`, `E20` |
-| Authority persists in queued speech, retries or stale menu contexts | Late receipts, revoked approval, `E19` menu-generation binding, receiver capture |
-| Caller text is trusted after Private Orchestrator summarisation | Separate origin vs disclosure approval (`E14`, `E21`) through replay |
-| Inbound detector misses or mid-playback context flips under `D1 = B` | `E08`, `E12`, `E24` offline and M3 low-stakes pilot measurements |
-| Ambiguous external execution causes blind retries after crash | `E23` crash-after-send reconciliation tests |
-| Continuous private audio or dual-provider usage alters cost/consent | M3-1 · Model comparison measures gross costs before credits (V8, O1) |
-| A platform restart causes two workers to speak over live sockets | `E22` transport-level `worker_epoch` fencing at `cyrano-out` |
-| A real call streams audio to cloud AI before pickup/consent policy allows | Resolve `E25` pickup-detection bootstrap with maintainer before clearance in M3-2 · Pilot readiness |
+| Private intent leaks through ordinary words, directive sequences or timing | Paired offers (`E01 v2: paired offer isolation` + independent oracle), `E01b (Timing asymmetry)`, `E10 (Side channels)`, `E20 (Directive-sequence leakage)` |
+| Authority persists in queued speech, retries or stale menu contexts | Late receipts, revoked approval, `E19 (Amount mishear & menu-bound approval)` menu-generation binding, receiver capture |
+| Caller text is trusted after Private Orchestrator summarisation | Separate origin vs disclosure approval (`E14: provenance taint & summary laundering`; `E21: stale Orchestrator proposals`) through replay |
+| Inbound detector misses or mid-playback context flips under `D1 = B (Natural routine speech)` | `E08 (Speech as action)`, `E12 (Incremental commitment prefix)`, `E24 (Context changes during speech)` offline and M3 (Voice & telephony) low-stakes pilot measurements |
+| Ambiguous external execution causes blind retries after crash | `E23 (Ambiguous external execution)` crash-after-send reconciliation tests |
+| Continuous private audio or dual-provider usage alters cost/consent | M3-1 · Model comparison measures gross costs before credits (V8: multiple processor consent; O1: government & high-stakes exclusion) |
+| A platform restart causes two workers to speak over live sockets | `E22 (Split-brain publication)` transport-level `worker_epoch` fencing at `cyrano-out` |
+| A real call streams audio to cloud AI before pickup/consent policy allows | Resolve `E25 (Consent & processing boundary)` pickup-detection bootstrap with maintainer before clearance in M3-2 · Pilot readiness |
 
 [Decisions](decisions.md) · [Open variables](variables.md) · [Next tasks](tasks.md) · [Session handoff](prompt.md)

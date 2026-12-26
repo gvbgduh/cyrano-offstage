@@ -83,7 +83,7 @@ pub struct CallState {
     pub user_presence: UserPresenceState,
     pub private_playback: PrivatePlaybackMode,
     pub offer_latch: OfferLatchState,
-    /// Public-visible revision. Private-only events must NEVER increment this (E01 / D3 = A).
+    /// Public-visible revision. Private-only events must NEVER increment this (E01: paired offer isolation; D3 = A: content isolation).
     pub public_policy_revision: u64,
     /// Strictly private revision for coaching, drafts, and rejections.
     pub private_revision: u64,

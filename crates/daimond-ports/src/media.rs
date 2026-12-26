@@ -28,7 +28,7 @@ pub struct PartitionedLedgerEntry {
     pub revision: u64,
 }
 
-/// Strictly partitioned public vs private ledger store (`E17`, `E26`).
+/// Strictly partitioned public vs private ledger store (`E17: provider session isolation`; `E26: revocation & retention`).
 pub trait LedgerStorePort {
     fn append_public(&mut self, entry: PartitionedLedgerEntry);
     fn append_private(&mut self, entry: PartitionedLedgerEntry);

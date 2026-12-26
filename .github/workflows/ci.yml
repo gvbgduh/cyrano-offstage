@@ -1,7 +1,7 @@
 name: CI (Offline & Component-Scoped)
 
 # Zero paid model calls run on PRs/pushes. Periodic / manual live-model evals
-# with signed report artifacts are tracked in Issue #7 (post-pipeline).
+# with signed report artifacts are tracked in Issue #7 (Periodic signed live evals).
 on:
   pull_request:
   push:
@@ -16,14 +16,15 @@ jobs:
     name: Docs & fixture hygiene
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout@v7 natively supports SHA-256 Git repositories.
+      - uses: actions/checkout@v7
       - name: Validate paired refund fixture JSON
         run: python3 -m json.tool docs/evals/refund-pair.json >/dev/null
       - name: Check docs and trackers for stray characters and Mermaid HTML tags
         run: |
           python3 - <<'PY'
           import pathlib, re, sys
-          paths = []
+          paths = [pathlib.Path("AGENTS.md"), pathlib.Path("README.md")]
           for root in ("docs", "trackers"):
               paths.extend(sorted(pathlib.Path(root).rglob("*.md")))
           paths.append(pathlib.Path("design/comparison.md"))
@@ -40,12 +41,16 @@ jobs:
               sys.exit(1)
           print(f"Hygiene OK ({len(paths)} markdown files)")
           PY
+      - name: Check strict ID disclosure across docs and trackers
+        run: |
+          python3 scripts/check_id_disclosure.py --self-test
+          python3 scripts/check_id_disclosure.py
 
   component-daimond-core:
     name: Component · daimond-core
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -57,7 +62,7 @@ jobs:
     name: Component · daimond-ports
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -65,28 +70,28 @@ jobs:
       - run: cargo clippy -p daimond-ports --all-targets -- -D warnings
       - run: cargo test -p daimond-ports
 
-  # Future slot (TB-2 / Issue #4): component-web-console (TypeScript UI tests consuming contract-schemas.json)
+  # Future slot (TB-2: two-tab browser demo / Issue #4: browser demo slice): component-web-console
 
   platform-integration-mocked:
-    name: Platform integration · mocked models & E01 v2
+    name: Platform integration · mocked models & E01 v2 (Paired offer isolation)
     needs: [component-daimond-core, component-daimond-ports]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy -p daimond-replay --all-targets -- -D warnings
       - run: cargo test -p daimond-replay
-      - name: Run E01 v2 paired replay & controls
+      - name: Run E01 v2 (Paired offer isolation) replay & controls
         run: cargo run -p daimond-replay -- --fixture docs/evals/refund-pair.json | tee replay-report.txt
       - name: Export & validate contract JSON Schemas
         run: |
           cargo run --quiet -p daimond-replay -- --export-schemas > contract-schemas.json
           python3 -m json.tool contract-schemas.json >/dev/null
-      # Artifact foundation for Issue #7 (periodic signed live-model eval reports)
-      - uses: actions/upload-artifact@v4
+      # Artifact foundation for Issue #7 (Periodic signed live evals)
+      - uses: actions/upload-artifact@v7
         with:
           name: offline-eval-and-schemas
           path: |

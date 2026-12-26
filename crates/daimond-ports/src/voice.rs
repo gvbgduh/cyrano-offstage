@@ -1,7 +1,7 @@
 use daimond_core::{CandidateDirective, FactOrigin, PublicDirective};
 use serde::{Deserialize, Serialize};
 
-/// Separate capture points recorded per event step for E01 paired comparison.
+/// Separate capture points recorded per event step for E01 (Paired offer isolation) paired comparison.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PublicCaptureSnapshot {
     pub inbound_messages: Option<Vec<String>>,
@@ -37,7 +37,7 @@ pub trait PrivateVoicePort {
     fn suppress_to_text_only(&mut self);
 }
 
-/// Event-driven Frontier Private Orchestrator (`D6` — e.g. Gemini/Neon, Claude, GPT).
+/// Event-driven Frontier Private Orchestrator (`D6: Frontier Private Orchestrator` — e.g. Gemini/Neon, Claude, GPT).
 /// Strictly behind `daimond`: proposes candidate directives tagged with `policy_revision`.
 pub trait PrivateOrchestratorPort {
     fn model_id(&self) -> &str;

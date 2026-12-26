@@ -7,7 +7,7 @@ use crate::event::Event;
 use crate::state::CallStateSummary;
 use crate::types::{ActionApprovalGrant, OneShotUtteranceGrant, PublicDirective};
 
-/// Export strict JSON Schemas consumed by the M2 TypeScript Principal Console.
+/// Export strict JSON Schemas consumed by the M2 (Browser demonstration) TypeScript Principal Console.
 pub fn export_contract_schemas() -> Value {
     json!({
         "PublicDirective": schema_for!(PublicDirective),
