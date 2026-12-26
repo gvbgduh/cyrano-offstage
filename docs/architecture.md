@@ -8,7 +8,7 @@ Support offers a $10 credit. You ask Cyrano privately whether to push for a refu
 
 You talk to the **Frontier Private Orchestrator** by text or through an optional private voice (`V_priv`). It suggests a move. You authorise a refund inquiry. **`daimond`**, the zero-LLM Rust firewall and authoritative media switchboard, builds a public directive from approved items alone. The public voice (`V_pub`) can ask for a refund. It has no authority to accept the credit.
 
-This is a [provisionally accepted design](../design/comparison.md) for the [product brief](requirements.md), advancing through the [tracer bullet plan](tracer-bullet-plan.md). No runner, media bridge or provider benchmark exists yet. The [decision register](../trackers/decisions.md) indexes D0–D8.
+This is a [provisionally accepted design](../design/comparison.md) for the [product brief](requirements.md), advancing through the [tracer bullet plan](tracer-bullet-plan.md). No runner, media bridge or provider benchmark exists yet. The [decision register](../trackers/decisions.md) indexes D0 (Deterministic policy kernel) through D8 (Multi-channel transport hierarchy).
 
 ## Who can speak?
 
@@ -64,53 +64,53 @@ flowchart LR
 | --- | --- |
 | TypeScript console | Shows microphone state, approval cards, pending effects and a principal-only diff of what would cross. Only authenticated user controls grant authority. |
 | `Bus U` | Private LiveKit room for your mic, coaching and a one-way monitor of Support and outbound speech. Duck the monitor during coaching. |
-| `Bus P` | Public LiveKit room for the simulated Support tab, loopback audio bridge (`TB-4`) or later an authorised channel adapter (`ExternalChannelPort`, D8). Support has no access to `Bus U`. |
-| Frontier Private Orchestrator (`PrivateOrchestratorPort`, D6) | Gemini/Neon, Claude or GPT reasons on briefs, questions, offers and surprises. Treat caller reports and all proposals as untrusted. Preserve origin through summaries. Check `policy_revision` and whether the request is still current (E14, E21). |
+| `Bus P` | Public LiveKit room for the simulated Support tab, loopback audio bridge (`TB-4: WhatsApp family pilot`) or later an authorised channel adapter (`ExternalChannelPort`, D8: multi-channel transport hierarchy). Support has no access to `Bus U`. |
+| Frontier Private Orchestrator (`PrivateOrchestratorPort`, D6: Frontier Private Orchestrator) | Gemini/Neon, Claude or GPT reasons on briefs, questions, offers and surprises. Treat caller reports and all proposals as untrusted. Preserve origin through summaries. Check `policy_revision` and whether the request is still current (E14: provenance taint & summary laundering; E21: stale Orchestrator proposals). |
 | `V_priv` (`PrivateVoicePort`) | Optional push-to-talk (PTT) or hands-free front-end. Text goes directly to the Orchestrator. Neither can approve or publish. |
 | `V_pub` (`PublicVoicePort`) | Receives permitted caller audio, public history and approved directives. Sends candidate speech only to the mux. |
-| `daimond` (D0) | Pure reducer `(State, Event) -> (State, Effects)`. Tracks connection, public speaker, delegation and user presence independently. Gates speech, tools and keypad digits (DTMF). Recheck authority at execution. |
-| `cyrano-out` (D7) | Sole outbound publisher. Enforces speaker leases and checks `(call_id, worker_epoch, speaker_generation, capture_id, seq, authority_revision)` internally. |
-| Local pickup and processing gate | Test hold suppression locally. Block cloud audio until disclosure and consent policy permits processing. Pickup alone grants nothing (E25, V7). |
-| Partitioned ledgers | Rebuild public sessions only from eligible `public_ledger` entries. Keep private state separate. Start in memory. Persistent storage and opt-in encrypted `private_ledger` retention remain subject to V9. |
+| `daimond` (D0: deterministic policy kernel) | Pure reducer `(State, Event) -> (State, Effects)`. Tracks connection, public speaker, delegation and user presence independently. Gates speech, tools and keypad digits (DTMF). Recheck authority at execution. |
+| `cyrano-out` (D7: Rust core & TypeScript console) | Sole outbound publisher. Enforces speaker leases and checks `(call_id, worker_epoch, speaker_generation, capture_id, seq, authority_revision)` internally. |
+| Local pickup and processing gate | Test hold suppression locally. Block cloud audio until disclosure and consent policy permits processing. Pickup alone grants nothing (E25: consent & processing boundary; V7: pickup & consent law). |
+| Partitioned ledgers | Rebuild public sessions only from eligible `public_ledger` entries. Keep private state separate. Start in memory. Persistent storage and opt-in encrypted `private_ledger` retention remain subject to V9 (Retention & deletion policy). |
 
 ## What can cross?
 
-[ADR-0001](adr/0001-information-isolation.md) proposes **authorised content isolation with measured timing exposure** (D3 = A). Private-only events never advance a public-visible `policy_revision`. Pauses and directive sequences can still reveal information. Test them separately from content (E01b, E10, E20).
+[ADR-0001 (Information isolation)](adr/0001-information-isolation.md) proposes **authorised content isolation with measured timing exposure** (D3 = A: content isolation, measured timing). Private-only events never advance a public-visible `policy_revision`. Pauses and directive sequences can still reveal information. Test them separately from content (E01b: timing asymmetry; E10: side channels; E20: directive-sequence leakage).
 
-**D2 = B** separates three permissions. M1 starts with the first and third.
+**D2 = B (Three boundary permissions)** separates three permissions. M1 (Offline contracts) starts with the first and third.
 
 1. **Disclose a fact.** Keep origin separate from `disclosure_approved` in the `FactCatalogue`. Approved facts remain available during offers.
 2. **Say one exact sentence.** Bind approval to call, recipient, policy revision and expiry. Controlled TTS reads it once. Exclude it from reusable public context.
 3. **Act once.** Bind consequential actions and DTMF to `(call_id, recipient, offer_revision, terms, approval_card_id, execution_route, menu_generation, digit, expiry, action_id)`. A changed menu invalidates the grant.
 
-**D5 = B** keeps you offstage. On an offer, surprise or ambiguity, stall in character while you confer. Pre-authorised low-risk steps may continue unattended. Takeover requires a deliberate choice, including in a critical fallback. Broken state, uncertain execution (E23) or refused or uncertain consent (E25) takes precedence over stalling. Fail closed.
+**D5 = B (Stay in the Shadow)** keeps you offstage. On an offer, surprise or ambiguity, stall in character while you confer. Pre-authorised low-risk steps may continue unattended. Takeover requires a deliberate choice, including in a critical fallback. Broken state, uncertain execution (E23: ambiguous external execution) or refused or uncertain consent (E25: consent & processing boundary) takes precedence over stalling. Fail closed.
 
-## Channel hierarchy (`ExternalChannelPort`, `D8`)
+## Channel hierarchy (`ExternalChannelPort`, `D8: multi-channel transport hierarchy`)
 
 Cyrano is **not** limited to PSTN phone calls. External communication platforms sit behind one shared `ExternalChannelPort` trait with explicit `ChannelCapabilities` (`audio_duplex`, `supports_dtmf`, `supports_text_chat`, `supports_video`, `supports_multi_party`, `requires_disclosure_on_join`) so `daimond-core` stays channel-agnostic:
 
 | Category | Platforms / Examples | Typical capabilities & constraints |
 | --- | --- | --- |
-| **Phone / Mobile (`TelephonyChannel`)** | PSTN/SIP trunks (LiveKit SIP + Crazytel, Twilio, mobile VoIP) | 8 kHz audio, RFC 4733 DTMF, IVR menus, holds and transfers (`V6`) |
-| **Mobile Chat Apps (`MessagingVoiceChannel`)** | WhatsApp (official Business Calling API or OS virtual audio loopback for desktop pilot `TB-4`), Telegram (`tgcalls`/MTProto or loopback), WeChat? (closed API; feasibility tracked under `V10`) | Wideband Opus, no DTMF, optional companion chat text gated by `E27` |
-| **Meeting Apps (`MeetingChannel`)** | Google Meet, Zoom, Teams (official SDK/bot or OS virtual audio device) | Multi-party speaker attribution (`V11`, `E18`), waiting rooms, chat sidebar gated by `E27` |
-| **Synthetic (`SyntheticChannel`)** | Offline M1 replay fixture harness, M2 browser Support tab | Deterministic testing implementing the exact same `ExternalChannelPort` contract |
+| **Phone / Mobile (`TelephonyChannel`)** | PSTN/SIP trunks (LiveKit SIP + Crazytel, Twilio, mobile VoIP) | 8 kHz audio, RFC 4733 DTMF, IVR menus, holds and transfers (`V6: Australian SIP trunk`) |
+| **Mobile Chat Apps (`MessagingVoiceChannel`)** | WhatsApp (official Business Calling API or OS virtual audio loopback for desktop pilot `TB-4: WhatsApp family pilot`), Telegram (`tgcalls`/MTProto or loopback), WeChat? (closed API; feasibility tracked under `V10: chat & meeting APIs & ToS`) | Wideband Opus, no DTMF, optional companion chat text gated by `E27 (Channel chat-text boundary)` |
+| **Meeting Apps (`MeetingChannel`)** | Google Meet, Zoom, Teams (official SDK/bot or OS virtual audio device) | Multi-party speaker attribution (`V11: multi-party attribution & disclosure`; `E18: identity & disclosure transitions`), waiting rooms, chat sidebar gated by `E27 (Channel chat-text boundary)` |
+| **Synthetic (`SyntheticChannel`)** | Offline M1 (Offline contracts) replay fixture harness, M2 (Browser demonstration) browser Support tab | Deterministic testing implementing the exact same `ExternalChannelPort` contract |
 
-Companion outbound text messages in messaging or meeting apps pass the same positive-only projection and approval checks as spoken words (`E27`). See the [tracer bullet plan](tracer-bullet-plan.md) for how `TB-4` pilots WhatsApp via desktop loopback before adding SIP/meeting SDK adapters in `TB-5`.
+Companion outbound text messages in messaging or meeting apps pass the same positive-only projection and approval checks as spoken words (`E27: channel chat-text boundary`). See the [tracer bullet plan](tracer-bullet-plan.md) for how `TB-4 (WhatsApp family pilot)` pilots WhatsApp via desktop loopback before adding SIP/meeting SDK adapters in `TB-5 (Official adapters & parity)`.
 
 ## Voice selection and pilot limits
 
-[ADR-0002](adr/0002-voice-runtimes.md) separates per-call coaching mode (D4 = C) from provider choice. Start with text and PTT in the scripted M1–M2 design. Benchmark hands-free coaching in M3. Provider capabilities below come from the December 2026 documentation review. Cyrano performance remains unobserved.
+[ADR-0002 (Voice runtimes)](adr/0002-voice-runtimes.md) separates per-call coaching mode (D4 = C: per-call coaching mode) from provider choice. Start with text and PTT in the scripted M1 (Offline contracts) to M2 (Browser demonstration) design. Benchmark hands-free coaching in M3 (Voice & telephony). Provider capabilities below come from the December 2026 documentation review. Cyrano performance remains unobserved.
 
 | Family | Proposed use |
 | --- | --- |
 | A · True full-duplex | **`gemini-live-duplex-1` first for hands-free `V_priv`**. Existing credits and non-blocking Orchestrator calls with `SILENT`, `WHEN_IDLE` or `INTERRUPT` scheduling could reduce dead air. Public use is experimental given missing manual VAD and manual interruption. **`gpt-live-1.2`** is an interchangeable challenger and fallback without existing credits. Both lack manual VAD and limit $0.02/min standby to WebRTC, excluding SIP and WebSockets. |
 | B · Turn-controlled live audio | **`gemini-live-1` (GA) first for `V_pub`** and baseline private fallback. Verify manual VAD, interruption, 8 kHz telephony, silent text (`turn_complete=False`) and one-hour detached retention per API. |
-| C · Cascaded and scripted | Deterministic M1–M2 adapters, controlled exact-sentence TTS and degraded failover (E17). Compare a live STT + LLM + TTS cascade separately. |
+| C · Cascaded and scripted | Deterministic M1 (Offline contracts) to M2 (Browser demonstration) adapters, controlled exact-sentence TTS and degraded failover (E17: provider session isolation). Compare a live STT + LLM + TTS cascade separately. |
 
-**D1 = B applies only to short, low-stakes M3 pilots** such as food ordering, availability or information checks and charging-station support. Exclude government and high-stakes legal or financial calls (O1). At roughly 3–10 minutes, idle-cost optimisation can wait. Log gross costs before credits. Higher stakes could justify higher rates if scope changes.
+**D1 = B (Natural routine speech) applies only to short, low-stakes M3 (Voice & telephony) pilots** such as food ordering, availability or information checks and charging-station support. Exclude government and high-stakes legal or financial calls (O1: government & high-stakes exclusion). At roughly 3–10 minutes, idle-cost optimisation can wait. Log gross costs before credits. Higher stakes could justify higher rates if scope changes.
 
-Keep M1–M2 scripted. For eligible pilots, allow natural routine speech. Latch constrained speech on detected offers or confirmations, use manual voice activity detection (VAD) where supported and retain `cyrano-out` cutoff everywhere. A missed cue or changed question can turn a partial reply into a commitment. Cutoff cannot recall it. Revert to controlled phrases and verified slots everywhere (D1 = A) for unacceptable misses or entry into high-stakes scope (E08, E12, E24).
+Keep M1 (Offline contracts) to M2 (Browser demonstration) scripted. For eligible pilots, allow natural routine speech. Latch constrained speech on detected offers or confirmations, use manual voice activity detection (VAD) where supported and retain `cyrano-out` cutoff everywhere. A missed cue or changed question can turn a partial reply into a commitment. Cutoff cannot recall it. Revert to controlled phrases and verified slots everywhere (D1 = A: controlled phrases everywhere) for unacceptable misses or entry into high-stakes scope (E08: speech as action; E12: incremental commitment prefix; E24: context changes during speech).
 
 ## Four call paths
 
@@ -143,7 +143,7 @@ sequenceDiagram
     Out-->>Sup: "Could you refund the session to the original payment method?"
 ```
 
-### Flow 2 · Mid-Call Surprise Fact & One-Shot Exact Utterance (`D2 = B`)
+### Flow 2 · Mid-Call Surprise Fact & One-Shot Exact Utterance (`D2 = B: three boundary permissions`)
 
 ```mermaid
 sequenceDiagram
@@ -169,7 +169,7 @@ sequenceDiagram
     Out-->>Sup: "I tried bay 2 and rebooted twice."
 ```
 
-### Flow 3 · Emergency Stop & Voluntary Takeover / Handback (`E05`, `E16`)
+### Flow 3 · Emergency Stop & Voluntary Takeover / Handback (`E05: takeover race`, `E16: private playback bleed`)
 
 ```mermaid
 sequenceDiagram
@@ -198,7 +198,7 @@ sequenceDiagram
     end
 ```
 
-### Flow 4 · Reconnect, Worker Crash & Ambiguous External Effects (`E07`, `E22`, `E23`)
+### Flow 4 · Reconnect, Worker Crash & Ambiguous External Effects (`E07: reconnect & restart`, `E22: split-brain publication`, `E23: ambiguous external execution`)
 
 ```mermaid
 flowchart TD
@@ -209,18 +209,18 @@ flowchart TD
     KeepScope --> Rejoin["On reconnect: mic starts HARD-MUTED + ledger catch-up summary"]
 
     HitGate -->|"No"| KeepScope
-    Split -->|"daimond worker crashed"| Fence["New worker takes worker_epoch, cyrano-out rejects old epoch frames (E22)"]
+    Split -->|"daimond worker crashed"| Fence["New worker takes worker_epoch, cyrano-out rejects old epoch frames (E22: split-brain fencing)"]
     Fence --> Rebuild["Rebuild V_pub strictly from public_ledger (zero private context)"]
     Rebuild --> Amb{"Pending DTMF or external action?"}
     Amb -->|"No pending effect"| Ready["Resume within verified scope"]
     Amb -->|"Confirmed receipt"| Receipt["Reconcile once"] --> Ready
-    Amb -->|"Uncertain receipt"| Reconcile["Mark UNCERTAIN, notify principal, reconcile — NEVER blind-retry (E23)"]
+    Amb -->|"Uncertain receipt"| Reconcile["Mark UNCERTAIN, notify principal, reconcile — NEVER blind-retry (E23: ambiguous execution)"]
 ```
 
 ## Implementation and evidence
 
-[ADR-0003](adr/0003-media-isolation.md) pairs Rust with a TypeScript console. Use `serde(deny_unknown_fields)`, `schemars` and `proptest` for offline contracts. Add the native `livekit` crate for the M2 mux and `ort` for local Silero VAD. Prior WSL observation recorded `rustc 1.82.0` and `cargo 1.82.0`. Dependency compatibility remains untested.
+[ADR-0003 (Media isolation)](adr/0003-media-isolation.md) pairs Rust with a TypeScript console. Use `serde(deny_unknown_fields)`, `schemars` and `proptest` for offline contracts. Add the native `livekit` crate for the M2 (Browser demonstration) mux and `ort` for local Silero VAD. Prior WSL observation recorded `rustc 1.82.0` and `cargo 1.82.0`. Dependency compatibility remains untested.
 
-**FX-1 · Blood language evaluation & optional core rewrite** (O3) stays off the M1–M4 critical path. [Blood](https://github.com/anomalyco/blood) is pre-alpha with memory-safety checker gaps and unaudited TLS/crypto.
+**FX-1 · Blood language evaluation & optional core rewrite** (O3: Blood language watchlist) stays off the M1 (Offline contracts) to M4 (Deployment parity) critical path. [Blood](https://github.com/anomalyco/blood) is pre-alpha with memory-safety checker gaps and unaudited TLS/crypto.
 
 [Evaluation plan](evals/privacy.md) · [Refund fixture](evals/refund-pair.json) · [Open variables](../trackers/variables.md) · [Work queue](../trackers/tasks.md)
