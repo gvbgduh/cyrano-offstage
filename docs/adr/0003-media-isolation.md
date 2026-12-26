@@ -44,7 +44,7 @@ Database ownership leases only stop cooperative workers. A zombie worker that lo
 
 ### 4. Core Implementation Stack — Rust + TypeScript
 
-- **Core & Media (`daimond`, M1 (Offline contracts) replay, M2 (Browser demonstration) LiveKit `cyrano-out` mux, local Silero VAD):** **Rust** (prior WSL observation recorded `rustc 1.82.0` / `cargo 1.82.0`).
+- **Core & Media (`daimond`, M1 (Offline contracts) replay, M2 (Browser demonstration) LiveKit `cyrano-out` mux, local Silero VAD):** **Rust** (observed WSL toolchain on `2026-12-26`: `rustc 1.101.0` / `cargo 1.101.0`, upgraded from `1.82.0` for edition 2024 transitive crate compatibility).
   - Compile-time separation of public vs private types, exhaustive `enum` state transitions, pure reducer `(State, Event) -> (State, Effects)` with no implicit wall clock, network, or RNG.
   - `serde` with `deny_unknown_fields` + `schemars` exporting JSON Schema contracts for the browser UI.
   - `proptest` stateful property tests for reordered/duplicated/expired events and boundary orderings.

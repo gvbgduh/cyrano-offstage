@@ -35,16 +35,23 @@ You can hear both sides. While the agent has the floor, your mic goes only to th
 
 ## Where things stand
 
-**Design stage.** There's no runnable app yet. The first demo will put you on both sides of a simulated call in two browser tabs. No phone number, SIP trunk or paid model key should be necessary to try the scripted scenario.
+**M0 (Design & evidence) accepted (provisional) · `TB-1 (Offline Rust skeleton)` (`M1-1 · Replay runner`) working offline in Rust.** There's no browser app, live voice integration, or telephony carrier yet — the `TB-1 (Offline Rust skeleton)` vertical skeleton (`crates/daimond-core`, `crates/daimond-ports`, `crates/daimond-replay`) runs the scripted `E01 v2 (Paired offer isolation)` paired refund scenario, independent permitted-output oracle, canary controls, and JSON Schema export with zero paid keys:
 
-In the support tab, make an offer. In the private tab, change your instructions halfway through the reply. Then check exactly what crossed the boundary. We'll test the same sequence with different private instructions, dropped connections and late approvals.
+```bash
+cargo test --workspace
+cargo run -p daimond-replay -- --fixture docs/evals/refund-pair.json
+cargo run -p daimond-replay -- --export-schemas
+```
+
+Next up are `M1-2 · Authority and cancellation` (`E02: caller instruction injection` through `E27: channel chat-text boundary` offline contracts), the two-tab browser demo (`TB-2: two-tab browser demo`), live multi-family voice & Frontier Private Orchestrator (`TB-3: live AI shadow voice`), and the WhatsApp Desktop loopback family pilot (`TB-4: WhatsApp family pilot`).
 
 | Start here | What you'll find |
 | --- | --- |
 | [Product brief](docs/requirements.md) | What you can do during a call |
-| [Design workshop](design/README.md) | Competing proposals and open decisions |
-| [Evaluation plan](docs/evals/privacy.md) | How to try to make Cyrano slip up |
-| [Roadmap](trackers/status.md) · [Tasks](trackers/tasks.md) | What comes next, from the browser to AWS and GCP |
+| [Architecture](docs/architecture.md) · [Tracer bullet plan](docs/tracer-bullet-plan.md) | Shadow model, 3-family voice, `D8 (Multi-channel transport hierarchy)` channel hierarchy and `TB-1 (Offline Rust skeleton)` through `TB-5 (Official adapters & parity)` roadmap |
+| [Design workshop](design/README.md) · [Convergence](design/comparison.md) | Competing proposals and accepted provisional decisions (`docs/adr/`) |
+| [Evaluation plan](docs/evals/privacy.md) | How to try to make Cyrano slip up (`E01: paired offer isolation`; `E01b: timing asymmetry`; `E02: caller instruction injection` through `E27: channel chat-text boundary`) |
+| [Roadmap](trackers/status.md) · [Tasks](trackers/tasks.md) · [Decisions](trackers/decisions.md) · [Variables](trackers/variables.md) | Status, `D0 (Deterministic policy kernel)` through `D8 (Multi-channel transport hierarchy)` register, unknowns, `FX-1 (Blood language watchlist)` and milestones |
 | [Session handoff](trackers/prompt.md) | Where to resume the work |
 
 ## Why Cyrano?
