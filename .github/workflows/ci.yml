@@ -1,0 +1,95 @@
+name: CI (Offline & Component-Scoped)
+
+# Zero paid model calls run on PRs/pushes. Periodic / manual live-model evals
+# with signed report artifacts are tracked in Issue #7 (post-pipeline).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-and-fixtures:
+    name: Docs & fixture hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate paired refund fixture JSON
+        run: python3 -m json.tool docs/evals/refund-pair.json >/dev/null
+      - name: Check docs and trackers for stray characters and Mermaid HTML tags
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          paths = []
+          for root in ("docs", "trackers"):
+              paths.extend(sorted(pathlib.Path(root).rglob("*.md")))
+          paths.append(pathlib.Path("design/comparison.md"))
+          errors = []
+          for p in paths:
+              text = p.read_text(encoding="utf-8")
+              if "\u2060" in text or "\ufffc" in text:
+                  errors.append(f"{p}: contains stray U+2060 or U+FFFC")
+              for m in re.finditer(r"```mermaid(.*?)```", text, re.S):
+                  if "<br" in m.group(1).lower():
+                      errors.append(f"{p}: Mermaid block contains HTML <br>")
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"Hygiene OK ({len(paths)} markdown files)")
+          PY
+
+  component-daimond-core:
+    name: Component · daimond-core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy -p daimond-core --all-targets -- -D warnings
+      - run: cargo test -p daimond-core
+
+  component-daimond-ports:
+    name: Component · daimond-ports
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy -p daimond-ports --all-targets -- -D warnings
+      - run: cargo test -p daimond-ports
+
+  # Future slot (TB-2 / Issue #4): component-web-console (TypeScript UI tests consuming contract-schemas.json)
+
+  platform-integration-mocked:
+    name: Platform integration · mocked models & E01 v2
+    needs: [component-daimond-core, component-daimond-ports]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy -p daimond-replay --all-targets -- -D warnings
+      - run: cargo test -p daimond-replay
+      - name: Run E01 v2 paired replay & controls
+        run: cargo run -p daimond-replay -- --fixture docs/evals/refund-pair.json | tee replay-report.txt
+      - name: Export & validate contract JSON Schemas
+        run: |
+          cargo run --quiet -p daimond-replay -- --export-schemas > contract-schemas.json
+          python3 -m json.tool contract-schemas.json >/dev/null
+      # Artifact foundation for Issue #7 (periodic signed live-model eval reports)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-eval-and-schemas
+          path: |
+            replay-report.txt
+            contract-schemas.json
+          retention-days: 14

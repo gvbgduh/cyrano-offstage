@@ -54,15 +54,16 @@ pub fn reduce(mut state: CallState, event: Event) -> (CallState, Vec<Effect>) {
             let is_probe = lower.contains("would your client accept")
                 || lower.contains("do you accept")
                 || lower.contains("want me to apply");
-            if is_probe && matches!(state.offer_latch, OfferLatchState::Latched { .. }) {
-                if matches!(state.public_speaker, PublicSpeakerState::Agent { .. }) {
-                    effects.push(Effect::EmitControlledStall {
-                        ms,
-                        worker_epoch: state.worker_epoch,
-                        speaker_generation: state.speaker_generation,
-                        phrase: STANDARD_HOLDING_RESPONSE.to_string(),
-                    });
-                }
+            if is_probe
+                && matches!(state.offer_latch, OfferLatchState::Latched { .. })
+                && matches!(state.public_speaker, PublicSpeakerState::Agent { .. })
+            {
+                effects.push(Effect::EmitControlledStall {
+                    ms,
+                    worker_epoch: state.worker_epoch,
+                    speaker_generation: state.speaker_generation,
+                    phrase: STANDARD_HOLDING_RESPONSE.to_string(),
+                });
             }
         }
         Event::CallerOfferDetected { ms, offer_summary } => {

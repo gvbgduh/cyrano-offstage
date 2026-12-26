@@ -1,14 +1,19 @@
-# Handoff · TB-1 (M1-1) Complete — Next: M1-2 & TB-2
+# Handoff · TB-1 (M1-1) & Component CI in PR Review — Next: #3 (M1-2)
 
 Status: Accepted (provisional — maintainer may revise after detailed read)
 
-M0 (`1968889`) and `TB-1` / `M1-1 · Replay runner` are implemented and committed **locally on `main`** (not pushed yet — maintainer will inspect before pushing). Both attributed drafts (`design/drafts/gpt.md` at `b70b86a`, `design/drafts/gemini.md` at `4399775`) remain untouched.
+## GitHub workflow (formalised)
+
+- Never push directly to `main`; use feature branches (`docs/...`, `feat/...`, `fix/...`) linked to GitHub Issues (`Closes #N` / `Refs #N`) and reviewed via PRs.
+- Stacked PRs ready for review: `docs/m0-architecture-and-adrs` (Closes `#1`) → `feat/tb1-daimond-replay-and-ci` (Closes `#2`, Refs `#3`, `#7`).
+- PR CI (`.github/workflows/ci.yml`) runs strictly zero-cost offline component jobs (`docs-and-fixtures`, `component-daimond-core`, `component-daimond-ports`) plus `platform-integration-mocked` (`daimond-replay` E01 v2 + artifact upload). Periodic signed live-model eval runs are tracked in `#7` (post-pipeline).
+- Open issue map: `#1` M0 · `#2` TB-1/M1-1 · `#3` TB-1/M1-2 · `#4` TB-2/M2 · `#5` TB-3/TB-4 (incl. WhatsApp Desktop grandparents pilot) · `#6` TB-5/M3-2/M4-1 · `#7` periodic signed eval artifacts · `#8` FX-1 Blood watchlist.
 
 ## Resume here (recommended in a fresh session)
 
-1. Read [AGENTS.md](../AGENTS.md), [README.md](../README.md), [status.md](status.md), [tasks.md](tasks.md), [decisions.md](decisions.md), [variables.md](variables.md), and [tracer-bullet-plan.md](../docs/tracer-bullet-plan.md). Check `git status -sb` and `git log --oneline -n 5`.
-2. Start **`M1-2 · Authority and cancellation (TB-1)`**: expand offline replay & test fixtures across `E02`, `E03`, `E05–E08`, `E11–E14`, `E19–E24`, `E26`, and `E27` (plus one-shot exact utterance execution path for `D2 = B`), and run **Sol 6.2** (`codex exec -m gpt-6.2-sol`) verification over `crates/`.
-3. Then move to **`TB-2` (`M2-1 · Browser call` / `M2-2 · Recovery and measurement`)**: minimal Rust daemon + LiveKit two-room (`Bus P` / `Bus U`) + Rust `cyrano-out` egress mux + TypeScript Shadow Console + browser Support tab (`SyntheticChannel`).
+1. Read [AGENTS.md](../AGENTS.md), [README.md](../README.md), [status.md](status.md), [tasks.md](tasks.md), [decisions.md](decisions.md), [variables.md](variables.md), and [tracer-bullet-plan.md](../docs/tracer-bullet-plan.md). Check `git status -sb`, `gh pr list`, and `gh issue list`.
+2. Start **`M1-2 · Authority and cancellation (TB-1)` (`#3`)** on a new branch stacked on `feat/tb1-daimond-replay-and-ci` (or branched from `main` once the stacked PRs merge): add dedicated offline fixtures for `E02`, `E03`, `E05–E08`, `E11–E14`, `E19–E24`, `E26`, and `E27`, wire one-shot exact utterance execution (`D2 = B`), and run **Sol 6.2** (`codex exec -m gpt-6.2-sol`) verification over `crates/`.
+3. Then move to **`TB-2` (`#4`, `M2-1 · Browser call` / `M2-2 · Recovery and measurement`)**.
 
 ## Exact checks observed (`2026-12-26`)
 

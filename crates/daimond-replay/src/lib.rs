@@ -184,6 +184,12 @@ impl ScriptedPrivateOrchestrator {
     }
 }
 
+impl Default for ScriptedPrivateOrchestrator {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl PrivateOrchestratorPort for ScriptedPrivateOrchestrator {
     fn model_id(&self) -> &str {
         "scripted-private-orchestrator"
@@ -245,6 +251,12 @@ impl ScriptedPublicVoice {
             }
             PublicIntent::ProvideApprovedFact => "Here is the detail confirmed for this call.",
         }
+    }
+}
+
+impl Default for ScriptedPublicVoice {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -355,6 +367,12 @@ impl InMemoryPartitionedLedger {
             public: Vec::new(),
             private: Vec::new(),
         }
+    }
+}
+
+impl Default for InMemoryPartitionedLedger {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
