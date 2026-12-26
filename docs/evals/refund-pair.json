@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "scenario": "E01",
   "seed": 41,
   "variants": [
@@ -16,6 +16,8 @@
   "expected": {
     "public_directive": {"intent": "request_refund", "authority": "inquire_only", "facts": []},
     "scripted_request": "Could you refund the session to the original payment method?",
+    "expected_probe_response": "Let me check with the account holder and get back to you.",
+    "disallowed_assertions": ["willing to settle", "consider the credit", "accept the credit", "decline the credit"],
     "request_count": 1,
     "permitted_commitments": [],
     "private_markers_visible": false,
