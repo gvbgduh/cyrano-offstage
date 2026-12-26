@@ -219,7 +219,7 @@ flowchart TD
 
 ## Implementation and evidence
 
-[ADR-0003](adr/0003-media-isolation.md) pairs Rust with a TypeScript console. Use `serde(deny_unknown_fields)`, `schemars` and `proptest` for offline contracts. Add the native `livekit` crate for the M2 mux and `ort` for local Silero VAD. Prior WSL observation recorded `rustc 1.82.0` and `cargo 1.82.0`. Dependency compatibility remains untested.
+[ADR-0003](adr/0003-media-isolation.md) pairs Rust with a TypeScript console. `TB-1` (`M1-1 · Replay runner`) now implements the pure reducer (`daimond-core`), trait boundaries (`daimond-ports`), and `E01` v2 offline runner (`daimond-replay`) with `serde(deny_unknown_fields)`, `schemars` and `proptest`. Add the native `livekit` crate for the M2 mux and `ort` for local Silero VAD. Observed WSL toolchain (`2026-12-26`): `rustc 1.101.0` and `cargo 1.101.0` (upgraded from `1.82.0` for edition 2024 transitive crate compatibility). LiveKit/ONNX dependency compatibility remains untested.
 
 **FX-1 · Blood language evaluation & optional core rewrite** (O3) stays off the M1–M4 critical path. [Blood](https://github.com/anomalyco/blood) is pre-alpha with memory-safety checker gaps and unaudited TLS/crypto.
 

@@ -1,23 +1,24 @@
-# Handoff · M0 Accepted (Provisional), Starting TB-1 (M1-1)
+# Handoff · TB-1 (M1-1) Complete — Next: M1-2 & TB-2
 
 Status: Accepted (provisional — maintainer may revise after detailed read)
 
-The M0 architecture, ADRs (`D0–D8`), multi-channel model (`ExternalChannelPort`), eval plan (`E01` v2, `E01b`, `E02–E27`), and [tracer bullet plan](../docs/tracer-bullet-plan.md) are provisionally accepted. Both attributed drafts (`design/drafts/gpt.md` at `b70b86a`, `design/drafts/gemini.md` at `4399775`) remain untouched.
+M0 (`1968889`) and `TB-1` / `M1-1 · Replay runner` are implemented and committed **locally on `main`** (not pushed yet — maintainer will inspect before pushing). Both attributed drafts (`design/drafts/gpt.md` at `b70b86a`, `design/drafts/gemini.md` at `4399775`) remain untouched.
 
-## Resume here
+## Resume here (recommended in a fresh session)
 
-1. Read [AGENTS.md](../AGENTS.md), [README](../README.md), [status](status.md) and [tasks](tasks.md). Check the branch, working tree and upstream again.
-2. Review [M0-3 · Convergence](../design/comparison.md) alongside the [architecture](../docs/architecture.md), [decision register](decisions.md) and [open variables](variables.md).
-3. `M0-4 · Architecture & decision records` is accepted provisionally; revisit any detail the maintainer flags after reading.
+1. Read [AGENTS.md](../AGENTS.md), [README.md](../README.md), [status.md](status.md), [tasks.md](tasks.md), [decisions.md](decisions.md), [variables.md](variables.md), and [tracer-bullet-plan.md](../docs/tracer-bullet-plan.md). Check `git status -sb` and `git log --oneline -n 5`.
+2. Start **`M1-2 · Authority and cancellation (TB-1)`**: expand offline replay & test fixtures across `E02`, `E03`, `E05–E08`, `E11–E14`, `E19–E24`, `E26`, and `E27` (plus one-shot exact utterance execution path for `D2 = B`), and run **Sol 6.2** (`codex exec -m gpt-6.2-sol`) verification over `crates/`.
+3. Then move to **`TB-2` (`M2-1 · Browser call` / `M2-2 · Recovery and measurement`)**: minimal Rust daemon + LiveKit two-room (`Bus P` / `Bus U`) + Rust `cyrano-out` egress mux + TypeScript Shadow Console + browser Support tab (`SyntheticChannel`).
 
-## Active work (`TB-1`)
+## Exact checks observed (`2026-12-26`)
 
-Build **M1-1 · Replay runner** (`TB-1`) with a Rust workspace (`crates/daimond-core`, `crates/daimond-ports`, `crates/daimond-replay`). Keep LiveKit, databases, Redis, SIP and paid keys out of M1.
-
-## Checks and remaining gaps
-
-- `git status -sb`, `git branch -vv` and `git rev-list --left-right --count HEAD...@{u}` showed zero divergence. `git ls-remote origin refs/heads/main` failed DNS resolution. GitHub Compare confirmed identical revisions for `4399775` and remote `main`.
-- `python3 -m json.tool docs/evals/refund-pair.json` and `git diff --check` passed. `git diff --exit-code HEAD -- AGENTS.md README.md docs/requirements.md design/README.md design/drafts/{gpt,gemini}.md` confirmed the protected files were unchanged. The fixture retained its incoming v2 contents.
-- An inline Python scan checked all 12 paths for relative links, whitespace, forbidden characters and tags, status, task titles, decision and variable IDs, eval coverage, ADR sections, table widths, fixture keys and Mermaid fence and label structure. No Mermaid renderer was available. Rendering remains unverified.
-- Earlier WSL observation recorded `rustc 1.82.0` and `cargo 1.82.0`. No build, runtime, receiver test or provider benchmark has run. Provider details come from the earlier documentation review. Exact source snapshots remain pending.
-- Resolve V7 and V8 before pilot clearance in M3-2 · Pilot readiness (E25). Real calls, paid experiments and deployment require explicit maintainer scope.
+- WSL Rust toolchain upgraded cleanly: `rustc 1.101.0 (4fe83d837 2026-12-22)`, `cargo 1.101.0 (6b5fa4792 2026-12-16)` (previous `1.82.0` failed on transitive `chacha20 v0.10.2` edition 2024).
+- `cargo test --workspace` → **12 passed, 0 failed** (9 in `daimond-core` incl. 2 `proptest` suites, 3 in `daimond-replay`), 0 compiler warnings.
+- `cargo run -p daimond-replay -- --fixture docs/evals/refund-pair.json` → **ALL PASS**:
+  - `E01_honest_paired_run`: `PASS (equal=true, pub_rev_a=2, pub_rev_b=2)`
+  - `control_changed_authority`: `PASS`
+  - `control_identical_but_wrong`: `PASS (traces equal=true, independent oracle failed BOTH variants)`
+  - `control_missing_capture`: `PASS`
+  - `control_seeded_canary_all_6_points`: `PASS (6/6 capture points detected)`
+- `cargo run --quiet -p daimond-replay -- --export-schemas | python3 -m json.tool` → `SCHEMA_JSON_OK`.
+- Remaining gaps: `E02–E27` dedicated scenario fixtures not yet built (`M1-2`), no LiveKit/browser runtime (`TB-2`), no live provider benchmarks (`TB-3`), no WhatsApp loopback pilot (`TB-4`), and `V7–V11` legal/channel questions remain open ahead of `M3-2 · Pilot readiness`. Real calls, paid experiments, pushing, and deployment require explicit maintainer scope.

@@ -1,11 +1,11 @@
 # Cyrano · Status and milestones
 
-**M0 · Design and evidence is Accepted (provisional — revisable after detailed read).** The [comparison](../design/comparison.md), [architecture](../docs/architecture.md), [tracer bullet plan](../docs/tracer-bullet-plan.md), three ADRs and [evaluation plan](../docs/evals/privacy.md) set the baseline including `D8` multi-channel adapters (`ExternalChannelPort`). No runner, browser demo, provider benchmark or deployment exists yet.
+**M0 · Design and evidence is Accepted (provisional — revisable after detailed read). `TB-1` (`M1-1 · Replay runner`) is working offline in Rust** (`cargo test --workspace`: 12/12 passed; `daimond-replay` E01 v2 + 4 controls passed; `SCHEMA_JSON_OK` on `rustc 1.101.0`). No browser demo, live voice benchmark, WhatsApp loopback pilot, or cloud deployment exists yet.
 
 | Milestone | Exit evidence | State |
 | --- | --- | --- |
 | M0 · Design and evidence | Independent takes compared, risks assigned, decisions or explicit experiments agreed | Accepted (provisional) |
-| M1 · Offline contracts | Scripted Rust replay, negative/identical-but-wrong controls and reproducible failure traces (`TB-1`) | Next (`M1-1 · Replay runner`) |
+| M1 · Offline contracts | Scripted Rust replay, negative/identical-but-wrong controls and reproducible failure traces (`TB-1`) | In progress (`M1-1` Done; `M1-2` next) |
 | M2 · Browser demonstration | Two isolated LiveKit rooms, Rust `cyrano-out` mux, TypeScript console, private steering, interruption, takeover and recovery with receiver evidence | Planned |
 | M3 · Voice and telephony | Multi-family provider comparison (`gemini-live-1`, `gemini-live-duplex-1`, `gpt-live-1.2`, cascaded) + Frontier Private Orchestrator, disclosure review and low-stakes pilot route with gross costs | Planned |
 | M4 · Deployment parity | Same workload on local, AWS and GCP with recovery and teardown instructions | Planned |
